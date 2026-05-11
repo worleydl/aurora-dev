@@ -96,7 +96,11 @@ AuroraInfo initialize(int argc, char* argv[], const AuroraConfig& config) noexce
 
 #ifdef AURORA_ENABLE_GX
   /* Attempt to create a window using the calling application's desired backend */
+#if 0 //ndef _UWP // todo: need to move definitions earlier in cmake config or target to multiple projects
   AuroraBackend selectedBackend = config.desiredBackend;
+#else
+  AuroraBackend selectedBackend = BACKEND_D3D12;
+#endif
   bool windowCreated = false;
   if (selectedBackend != BACKEND_AUTO && window::create_window(selectedBackend)) {
     if (webgpu::initialize(selectedBackend)) {

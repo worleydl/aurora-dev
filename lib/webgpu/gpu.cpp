@@ -49,6 +49,8 @@ wgpu::Instance g_instance;
 static wgpu::AdapterInfo g_adapterInfo;
 static wgpu::SurfaceCapabilities g_surfaceCapabilities;
 
+extern "C" __declspec(dllimport) void* uwp_GetWindowReference();
+
 namespace {
 
 wgpu::PresentMode best_present_mode(bool vsync) {
@@ -381,13 +383,26 @@ static bool create_surface() {
     Log.error("Failed to create surface: no window");
     return false;
   }
+#if 0
   const auto chainedDescriptor = utils::SetupWindowAndGetSurfaceDescriptor(window);
   if (!chainedDescriptor) {
     Log.error("Failed to create surface descriptor for current window");
     return false;
   }
+
   const wgpu::SurfaceDescriptor surfaceDescriptor{
       .nextInChain = chainedDescriptor.get(),
+      .label = "Surface",
+  };
+
+#else
+  wgpu::SurfaceDescriptorFromWindowsCoreWindow surfaceDesc;
+  surfaceDesc.sType = wgpu::SType::SurfaceDescriptorFromWindowsCoreWindow;
+  surfaceDesc.coreWindow = uwp_GetWindowReference();
+#endif
+
+  const wgpu::SurfaceDescriptor surfaceDescriptor {
+      .nextInChain = reinterpret_cast<const wgpu::ChainedStruct*>(&surfaceDesc),
       .label = "Surface",
   };
   release_surface();
